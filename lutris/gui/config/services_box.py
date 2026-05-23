@@ -93,9 +93,17 @@ class ServicesBox(BaseConfigBox):
         """Save a setting when an option is toggled"""
         settings.write_setting(setting_key, state, section="services")
         include_in_games_checkbox.set_visible(state)
-        # if you can't view the games in their own service view, then
-        # you need to see the min the name view, so make them visible there.
-        include_in_games_checkbox.set_active(True)
+        if state:
+            # When enabling a service, restore the checkbox to its saved state
+            in_games_view_key = setting_key + "_in_games_view"
+            is_in_games_view = settings.read_bool_setting(in_games_view_key, default=True, section="services")
+            include_in_games_checkbox.set_active(is_in_games_view)
+        else:
+            # When disabling a service, also disable showing games in the main view
+            # to ensure games are hidden immediately when the service is disabled
+            in_games_view_key = setting_key + "_in_games_view"
+            settings.write_setting(in_games_view_key, False, section="services")
+            include_in_games_checkbox.set_active(False)
         self.emit("services-changed")
 
     def _on_include_in_games_change(self, widget, setting_key):
